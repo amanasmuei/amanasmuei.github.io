@@ -1443,14 +1443,14 @@
             <div class="signal-card">
               <small>Active Projects</small>
               <div>
-                <strong data-count="8">0</strong>
+                <strong data-count="8">8+</strong>
                 <span>Products across personal and enterprise tracks.</span>
               </div>
             </div>
             <div class="signal-card">
               <small>Live Platforms</small>
               <div>
-                <strong data-count="2">0</strong>
+                <strong data-count="2">2</strong>
                 <span>Production systems serving real users.</span>
               </div>
             </div>
@@ -1963,7 +1963,7 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           observer.disconnect();
-          if (reduceMotion) {
+          if (reduceMotion || !window.gsap) {
             el.textContent = target + (target >= 8 ? '+' : '');
             return;
           }
