@@ -426,6 +426,8 @@
     .pick input:checked + label { color: #fff; border-color: rgba(108,231,255,.5); background: rgba(108,231,255,.13); }
     .pick input:focus-visible + label { outline: 2px solid var(--cyan); outline-offset: 2px; }
     .brief .btn { width: 100%; margin-top: 4px; }
+    .brief-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 420px) { .brief-actions { grid-template-columns: 1fr; } }
     .form-note { margin: 10px 0 0; color: var(--subtle); font-size: .78rem; text-align: center; }
 
     .toast {
@@ -984,7 +986,7 @@
 
             <form class="brief" id="briefForm" novalidate>
               <h3>Quick project brief</h3>
-              <p>This opens a ready-to-send email in your mail app. Nothing is sent from this page.</p>
+              <p>Your message opens ready to send in WhatsApp or your email app. Nothing is sent from this page.</p>
               <div class="field">
                 <label for="bf-name">Your name</label>
                 <input id="bf-name" name="name" type="text" autocomplete="name" placeholder="Jane Doe" />
@@ -1003,8 +1005,10 @@
                 <label for="bf-msg">About your project</label>
                 <textarea id="bf-msg" name="message" placeholder="What are you building, and what do you need help with?"></textarea>
               </div>
-              <button class="btn btn-primary" type="submit">Write the email <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-              <p class="form-note">Prefer to write it yourself? Email <a href="mailto:amanasmuei@gmail.com">amanasmuei@gmail.com</a></p>
+              <div class="brief-actions">
+                <button class="btn btn-primary" type="submit" value="whatsapp">Send via WhatsApp <svg aria-hidden="true"><use href="#i-chat"/></svg></button>
+                <button class="btn btn-secondary" type="submit" value="email">Send via email <svg aria-hidden="true"><use href="#i-mail"/></svg></button>
+              </div>
             </form>
           </div>
         </div>
@@ -1193,16 +1197,23 @@
       catch { showToast(b.dataset.copy); }
     }));
 
-    /* Project brief -> mailto */
+    /* Project brief -> WhatsApp or email */
     $('#briefForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const f = e.target;
       const el = (n) => f.elements.namedItem(n);
       const name = el('name').value.trim(), type = el('type').value, msg = el('message').value.trim();
-      const subject = 'Project inquiry: ' + type + (name ? ' (' + name + ')' : '');
-      const text = 'Hi Aman,\n\nI need help with: ' + type + '\n\n' + (msg || '[Tell Aman about your project]') + '\n\n' + (name ? 'Thanks,\n' + name : 'Thanks');
-      location.href = 'mailto:amanasmuei@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
-      showToast('Opening your email app');
+      const text = 'Hi Aman, ' + (name ? "I'm " + name + '. ' : '') + 'I need help with: ' + type + '.' + (msg ? '\n\n' + msg : '');
+      if (e.submitter && e.submitter.value === 'email') {
+        const subject = 'Project inquiry: ' + type + (name ? ' (' + name + ')' : '');
+        location.href = 'mailto:amanasmuei@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+        showToast('Opening your email app');
+        return;
+      }
+      const url = 'https://wa.me/601154375901?text=' + encodeURIComponent(text);
+      const win = window.open(url, '_blank');
+      if (win) win.opener = null; else location.href = url;
+      showToast('Opening WhatsApp');
     });
 
     /* Scroll reveal (only hides content when animation can run) */
